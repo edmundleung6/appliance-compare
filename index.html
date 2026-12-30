@@ -73,7 +73,15 @@ th{background:#efe9db;white-space:nowrap}tr.diff td{background:#fff7cf}td.best{b
 #bar span{flex:1;font-size:14px}#bar .btn{padding:6px 12px;border-color:#fff;background:transparent;color:#fff}#bar .btn:first-of-type{background:var(--hi);color:var(--ink);border-color:var(--hi)}
 footer{margin-top:34px;padding:20px 0 90px;border-top:3px solid var(--ink);color:var(--mute);font-size:12px}
 @media(min-width:700px){.grid{display:grid;grid-template-columns:1fr 1fr}.filters{grid-template-columns:repeat(3,1fr)}}
-</style></head><body>
+.ph{position:relative;display:block}
+.lg{position:absolute;left:6px;top:6px;background:#fff;border:1.5px solid var(--ink);border-radius:6px;padding:3px 6px;display:flex;align-items:center;height:26px;box-sizing:border-box;z-index:2;font:800 11px/1 sans-serif;color:var(--ink)}
+.lg img{height:100%;width:auto;max-width:76px;display:block;object-fit:contain;opacity:1;border:0;background:none;cursor:inherit}
+.lg.s{height:16px;padding:2px 4px;left:3px;top:3px;font-size:8px;border-width:1px;border-radius:4px}
+.dm{position:absolute;left:6px;right:6px;bottom:6px;display:flex;gap:4px;flex-wrap:wrap;z-index:2}
+.dm span{background:rgba(22,19,15,.88);color:#fff;border-radius:6px;padding:3px 7px;font:700 12px/1.3 sans-serif}
+.dm span.no{background:rgba(255,255,255,.9);color:#6f675b;border:1px solid #bbb}
+.card .th{position:relative}.card .th .lg img{mix-blend-mode:normal;max-height:none;height:100%}.card .th .lg{max-width:calc(100% - 6px)}
+</head><body>
 <nav><div class="wrap"><a class="logo" href="./"><b>電器</b>比一比</a><span class="sp"></span><a class="l" href="#ext">電腦擴充功能</a></div></nav>
 <header class="hero"><div class="wrap">
  <h1>睇型號，<br><span>即知價</span></h1>
@@ -115,6 +123,9 @@ let cat="washer",sel=[],fb=new Set(),q="";
 $("#dd").textContent=DATA_DATE;
 const ALL=()=>cat=="washer"?DATA:FR;
 const get=id=>DATA.concat(FR).find(p=>p.id==id);
+const LOGO={hitachi:1,toshiba:1,panasonic:1,whirlpool:1,samsung:1,mitsubishi:1,lg:1,miele:1,electrolux:1,siemens:1,sharp:1,bosch:1};
+const logo=(p,c="")=>{const k=p.brand.split(" ")[0].toLowerCase();return LOGO[k]?`<span class="lg ${c}"><img src="logos/${k}.svg" alt="${p.brand}"></span>`:`<span class="lg ${c}">${p.brand.split(" ")[0].toUpperCase()}</span>`};
+const dimBar=p=>{const w=!p.cat;const a=w?[`闊 ${p.w}`,`深 ${p.d}`,`高 ${p.h}`]:[`高 ${p.h}`,`闊／深 ${p.w1}／${p.w2}`];return `<div class=dm>${a.map(x=>`<span>${x} mm</span>`).join("")}${p.kg?`<span>重 ${p.kg} kg</span>`:`<span class=no>重量 未查到</span>`}</div>`};
 const price=p=>p.pmin==null?"未有報價":(p.pmin==p.pmax?`HK$${p.pmin.toLocaleString()}`:`HK$${p.pmin.toLocaleString()} – ${p.pmax.toLocaleString()}`);
 const CFG={
  washer:{note:"產品相來自品牌官網或香港格價網，相片版權屬原來源。",
@@ -144,7 +155,7 @@ function list(){const nz=x=>(x||"").toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff
  L.sort(s=="pa"?(a,b)=>pv(a)-pv(b):s=="pd"?(a,b)=>(b.pmin??-1)-(a.pmin??-1):s=="da"?(a,b)=>a.d-b.d:s=="ha"?(a,b)=>a.h-b.h:(a,b)=>b.cap-a.cap);
  return L.filter(p=>p.feat).concat(L.filter(p=>!p.feat))}
 function card(p){const w=cat=="washer";
- const ph=PHOTOS[p.id],th=ph?`<img src="${ph[0]}" loading="lazy" alt="">`:`<span class=small>暫無相片</span>`;
+ const ph=PHOTOS[p.id],th=ph?`${logo(p,"s")}<img src="${ph[0]}" loading="lazy" alt="">`:`<span class=small>暫無相片</span>`;
  const tags=w?`<span class=tag>${p.cap}kg${p.dry?" / 乾"+p.dry+"kg":""}</span><span class=tag>${p.rpm}轉</span>`:`<span class=tag>${p.type}</span><span class=tag>${p.cap}公升</span>`;
  const dim=w?`闊${p.w} × 深${p.d} × 高${p.h} mm`:`高${p.h}；闊／深 ${p.w1}、${p.w2} mm`;
  const pr=p.pmin==null?`<span class="p no">未有報價</span>`:`<span class="p">${price(p)}</span>`;
@@ -161,7 +172,7 @@ function detail(id){const p=get(id),w=!p.cat;
  const rows=w?[["類型",p.type],["洗衣量",p.cap+" kg"+(p.dry?`（乾衣 ${p.dry} kg）`:"")],["最高脫水轉速",p.rpm+" 轉/分"],["闊 × 深 × 高",`${p.w} × ${p.d} × ${p.h} mm`+(p.dimsrc?`<br><small style="color:#64748b">${p.dimsrc}</small>`:"")],["重量",p.kg?p.kg+" kg":"未查到"],["能源標籤",p.energy?p.energy+" 級":"未查到"],["保養",p.warranty||"未查到"],["報價（行貨）",price(p)],["備註",p.note||"—"]]
   :[["類型",p.type],["淨容量(ISO)",p.cap+" 公升"],["高度",p.h+" mm"],["闊／深",`${p.w1} mm 及 ${p.w2} mm（來源次序不一）`],["能源標籤",p.energy?p.energy+" 級":"未查到"],["報價（行貨）",price(p)],["備註",p.note||"—"]];
  const ph=PHOTOS[id]||[];
- const top=ph.length?`<img class=pimg id=main src="${ph[0]}" alt="" onclick="zoomImg(this.src)">${ph.length>1?`<div class=gal>${ph.map((f,i)=>`<img src="${f}" class="${i?'':'on'}" onclick="$('#main').src=this.src;this.parentNode.querySelectorAll('img').forEach(x=>x.classList.toggle('on',x==this))" alt="">`).join("")}</div>`:""}<div class=tip>官方產品相，點相放大。</div>`:'<div class=tip>暫無相片</div>';
+ const top=ph.length?`<div class=ph>${logo(p)}<img class=pimg id=main src="${ph[0]}" alt="" onclick="zoomImg(this.src)" style="width:100%">${dimBar(p)}</div>${ph.length>1?`<div class=gal>${ph.map((f,i)=>`<img src="${f}" class="${i?'':'on'}" onclick="$('#main').src=this.src;this.parentNode.querySelectorAll('img').forEach(x=>x.classList.toggle('on',x==this))" alt="">`).join("")}</div>`:""}<div class=tip>官方產品相，點相放大。</div>`:'<div class=tip>暫無相片</div>';
  const act=w?`<a class=btn href="${manual(p)}" target=_blank rel=noopener>搜尋說明書 PDF</a>`:"";
  $("#dlgBody").innerHTML=`<button class="btn close" onclick="dlg.close()">✕</button><h3 style="margin:0 0 8px">${p.brand} ${p.model}</h3>${top}
  <table>${rows.map(([k,v])=>`<tr><th>${k}</th><td>${v}</td></tr>`).join("")}</table>
