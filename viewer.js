@@ -41,26 +41,14 @@ function buildGlb(p){
   m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;const mt=o.material;if(mt&&mt.map)mt.map.anisotropy=8;if(mt&&mt.name=='glassm'){mt.transparent=true;mt.opacity=.18;mt.transmission=0;mt.envMapIntensity=2;mt.depthWrite=false;o.renderOrder=3}}});
   g.add(m)},undefined,e=>{console.warn('glb fail',e)});
  g.userData={W,D,H,textured:true,glb:true};return g}
-function buildTextured(p){if(p.glb)return buildGlb(p);
- const W=p.w/1000,D=p.d/1000,H=p.h/1000,g=new THREE.Group(),foot=0.012,BH=H-foot,b=0.01;
- const t=p.tex,u=f=>t.dir+f,ani=8;
- const paint=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.38,metalness:.02,clearcoat:.7,clearcoatRoughness:.18,envMapIntensity:.9});
- const dark=new THREE.MeshStandardMaterial({color:0x1b1f27,roughness:.6});
- const geo=new THREE.ExtrudeGeometry(roundedShape(W-2*b,BH-2*b,0.035),{depth:D-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:5,curveSegments:14});
- geo.translate(0,b+foot,b-D/2);
- const body=new THREE.Mesh(geo,paint);body.castShadow=true;body.receiveShadow=true;g.add(body);
- for(const sx of[-1,1])for(const sz of[-1,1]){const f=new THREE.Mesh(new THREE.CylinderGeometry(.018,.02,foot,14),dark);f.position.set(sx*(W/2-.05),foot/2,sz*(D/2-.05));g.add(f)}
- const photo=(f,shade)=>{const m=new THREE.MeshStandardMaterial({map:tex(u(f),ani),roughness:.5,metalness:0,envMapIntensity:.2,color:new THREE.Color(shade*.55,shade*.55,shade*.55),emissive:0xffffff,emissiveMap:tex(u(f),ani),emissiveIntensity:.6});return m};
- const fw=W-b*0.4,fh=BH-b*0.4;
- const front=new THREE.Mesh(new THREE.PlaneGeometry(fw,fh),photo(t.front,.97));front.position.set(0,foot+BH/2,D/2+b*0.55);g.add(front);
- if(t.back){const back=new THREE.Mesh(new THREE.PlaneGeometry(fw,fh),photo(t.back,.95));back.rotation.y=Math.PI;back.position.set(0,foot+BH/2,-D/2-b*0.55);g.add(back)}
- // 門玻璃：位置按官方相片估算（fx,fy,fr 為相片比例）
- const dd=t.door||{x:.5,y:.45,r:.41};
- const R=dd.r*fw,cx=(dd.x-.5)*fw,cy=foot+BH-(dd.y*fh)-(fh-BH)/2,hgt=Math.min(0.045,R*.16),Rs=(R*R+hgt*hgt)/(2*hgt),th=Math.asin(R/Rs);
- const glass=new THREE.Mesh(new THREE.SphereGeometry(Rs,64,24,0,Math.PI*2,0,th),new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.16,roughness:.02,metalness:0,clearcoat:1,clearcoatRoughness:.02,envMapIntensity:2.2,depthWrite:false,side:THREE.FrontSide}));
- glass.rotation.x=Math.PI/2;glass.position.set(cx,cy,D/2+b*0.55+hgt-Rs);glass.renderOrder=2;g.add(glass);
- const rim=new THREE.Mesh(new THREE.TorusGeometry(R*1.0,.006,12,96),new THREE.MeshStandardMaterial({color:0xcfd4dc,roughness:.25,metalness:.7,envMapIntensity:1.2}));
- rim.position.set(cx,cy,D/2+b*0.55+.002);g.add(rim);
+function buildTextured(p){
+ const W=p.w/1000,D=p.d/1000,H=p.h/1000,g=new THREE.Group(),t=p.tex,u=f=>t.dir+f;
+ const white=new THREE.MeshBasicMaterial({color:0xf1f2f4}),base=new THREE.MeshBasicMaterial({color:0x4a4e55});
+ const ph=f=>{const m=new THREE.MeshBasicMaterial({map:tex(u(f),8)});return m};
+ const sideR=t.side?ph(t.side):white,sideL=t.side_l?ph(t.side_l):white;
+ const mats=[sideR,sideL,white,base,ph(t.front),t.back?ph(t.back):white];
+ const m=new THREE.Mesh(new THREE.BoxGeometry(W,H,D),mats);m.position.y=H/2;g.add(m);
+ const e=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:0xb4bac4}));e.position.y=H/2;g.add(e);
  g.userData={W,D,H,textured:true};return g}
 
 
