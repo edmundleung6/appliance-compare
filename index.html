@@ -43,6 +43,7 @@ details.flt summary::-webkit-details-marker{display:none}
 .card{background:var(--card);border:2px solid var(--ink);display:grid;grid-template-columns:92px 1fr;gap:4px 12px;padding:10px;position:relative}
 .card .th{grid-row:1/4;height:100px;background:#efe9db;display:grid;place-items:center;overflow:hidden}
 .card .th img{max-height:96px;max-width:100%;object-fit:contain;mix-blend-mode:multiply}
+.card .th{width:92px;height:108px}
 .card .b{font-size:12px;color:var(--mute);font-weight:600}
 .card .t{font-weight:900;font-size:16px;line-height:1.25;word-break:break-all}
 .card .p{display:inline-block;justify-self:start;background:var(--red);color:#fff;font-weight:900;font-size:16px;padding:1px 9px 1px 12px;clip-path:polygon(8px 0,100% 0,100% 100%,8px 100%,0 50%)}
@@ -147,7 +148,7 @@ function list(){const nz=x=>(x||"").toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff
  L.sort(s=="pa"?(a,b)=>pv(a)-pv(b):s=="pd"?(a,b)=>(b.pmin??-1)-(a.pmin??-1):s=="da"?(a,b)=>a.d-b.d:s=="ha"?(a,b)=>a.h-b.h:(a,b)=>b.cap-a.cap);
  return L.filter(p=>p.feat).concat(L.filter(p=>!p.feat))}
 function card(p){const w=cat=="washer";
- const th=w?(p.tex&&TEX_DATA[p.tex.dir+p.tex.front]?`<img src="${TEX_DATA[p.tex.dir+p.tex.front]}" alt="">`:`<span class=small>暫無相片</span>`):`<img src="${p.img}" loading="lazy" alt="" onerror="this.replaceWith(document.createTextNode('暫無相片'))">`;
+ const th=w?(p.renders?`<img src="${p.renders[0]}" alt="" style="mix-blend-mode:normal;max-height:none;width:100%;height:100%;object-fit:cover;transform:scale(1.45) translateY(2%)">`:p.tex&&TEX_DATA[p.tex.dir+p.tex.front]?`<img src="${TEX_DATA[p.tex.dir+p.tex.front]}" alt="">`:`<span class=small>暫無相片</span>`):`<img src="${p.img}" loading="lazy" alt="" onerror="this.replaceWith(document.createTextNode('暫無相片'))">`;
  const tags=w?`<span class=tag>${p.cap}kg${p.dry?" / 乾"+p.dry+"kg":""}</span><span class=tag>${p.rpm}轉</span>`:`<span class=tag>${p.type}</span><span class=tag>${p.cap}公升</span>`;
  const dim=w?`闊${p.w} × 深${p.d} × 高${p.h} mm`:`高${p.h}；闊／深 ${p.w1}、${p.w2} mm`;
  const pr=p.pmin==null?`<span class="p no">未有報價</span>`:`<span class="p">${price(p)}</span>`;
@@ -167,7 +168,7 @@ function detail(id){const p=get(id),w=!p.cat;
   :[["類型",p.type],["淨容量(ISO)",p.cap+" 公升"],["高度",p.h+" mm"],["闊／深",`${p.w1} mm 及 ${p.w2} mm（來源次序不一）`],["能源標籤",p.energy?p.energy+" 級":"未查到"],["報價（行貨）",price(p)],["備註",p.note||"—"]];
  let top="";
  if(w){const T=p.tex,img=f=>TEX_DATA[T.dir+f];
-  const gal=T?`<div class=gal>${["front","open","tq","back"].filter(k=>T[k]).map(k=>`<img src="${img(T[k])}" onclick="zoomImg(this.src)" alt="${k}">`).join("")}</div><div class=tip>官方產品相（點擊放大）</div>`:"";
+  const gal=T?`<div class=gal>${(p.renders||[]).map(r=>`<img src="${r}" onclick="zoomImg(this.src)" alt="render">`).join("")}${["front","open","tq","back"].filter(k=>T[k]).map(k=>`<img src="${img(T[k])}" onclick="zoomImg(this.src)" alt="${k}">`).join("")}</div><div class=tip>前兩張為 Blender 渲染圖（按官方相片建模），其後為官方產品相（點擊放大）</div>`:"";
   top=`<div class=stage id=stage></div>
   <div class=vb>${[["front","前"],["back","後"],["left","左"],["right","右"],["top","頂"],["iso","斜角"]].map(([k,n])=>`<button class=btn onclick="viewer.setView('${k}')">${n}</button>`).join("")}</div>
   <div class=tip>手指：<b>單指拖曳</b>前後左右轉　<b>雙指</b>捏合放大縮小。<label><input type=checkbox id=auto> 自動旋轉</label></div>

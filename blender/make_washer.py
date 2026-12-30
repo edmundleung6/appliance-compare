@@ -165,6 +165,22 @@ bm.to_mesh(gl.data); bm.free()
 gl.name = 'glass'
 finish(gl, mat('glassm', (.85, .9, .95, 1), .03, 0., Transmission_Weight=1., IOR=1.45, Alpha=1.))
 
+
+# 側板（官方側面相）
+def side_plate(path, sign, flip):
+    sp = box('side', .004, D * .992, BH * .992, (sign * (W / 2 + .0021), 0, foot + BH / 2))
+    bm = bmesh.new(); bm.from_mesh(sp.data)
+    uv = bm.loops.layers.uv.verify()
+    for f in bm.faces:
+        for l in f.loops:
+            v = l.vert.co
+            u = (v.y + D * .992 / 2) / (D * .992)
+            l[uv].uv = ((1 - u) if flip else u, (v.z - (foot + BH / 2) + BH * .992 / 2) / (BH * .992))
+    bm.to_mesh(sp.data); bm.free()
+    finish(sp, img_mat('sideimg', path), smooth=False)
+if spec.get('side'): side_plate(spec['side'], 1, spec.get('flip_r', False))
+if spec.get('side_l'): side_plate(spec['side_l'], -1, spec.get('flip_l', False))
+
 # 腳
 dark = mat('feet', (.06, .065, .07, 1), .6)
 for sx in (-1, 1):
@@ -188,24 +204,37 @@ if render:
     for d in prefs.devices:
         d.use = d.type == 'OPTIX'
     sc.cycles.device = 'GPU'
-    sc.cycles.samples = 96
+    sc.cycles.samples = 256
     sc.cycles.use_denoising = True
-    sc.render.resolution_x, sc.render.resolution_y = 900, 1200
+    sc.view_settings.view_transform = 'Standard'; sc.view_settings.look = 'None'
+    sc.render.image_settings.file_format = 'JPEG'
+    sc.render.image_settings.quality = 92
+    BG = (.937, .914, .859, 1)  # #efe9db 同網站卡片底色一致
     w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True
-    w.node_tree.nodes['Background'].inputs['Strength'].default_value = .9
-    w.node_tree.nodes['Background'].inputs['Color'].default_value = (.82, .85, .9, 1)
-    bpy.ops.mesh.primitive_plane_add(size=20, location=(0, 0, 0))
-    fl = bpy.context.active_object; fl.data.materials.append(mat('floor', (.8, .82, .85, 1), .9))
-    bpy.ops.object.light_add(type='AREA', location=(1.5, 2.5, 2.2)); L = bpy.context.active_object
-    L.data.energy = 250; L.data.size = 2.5
-    L.rotation_euler = (math.radians(55), 0, math.radians(150))
-    for name, pos in (('front', (.9, 2.6, .75)), ('back', (-.9, -2.6, .75))):
+    nt = w.node_tree
+    nt.nodes['Background'].inputs['Strength'].default_value = 1.0
+    nt.nodes['Background'].inputs['Color'].default_value = BG
+    # 地面：奶油色，無縫
+    bpy.ops.mesh.primitive_plane_add(size=40, location=(0, 0, 0))
+    fl = bpy.context.active_object; fl.is_shadow_catcher = True
+    # 柔光：主光（大面積）+ 補光 + 邊緣光
+    def area(loc, energy, size, target=(0, 0, .4), color=(1, 1, 1)):
+        bpy.ops.object.light_add(type='AREA', location=loc); L = bpy.context.active_object
+        L.data.energy = energy; L.data.size = size; L.data.color = color
+        L.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
+    area((1.8, 2.4, 2.6), 120, 2.2)
+    area((-2.4, 1.6, 1.4), 30, 2.5, color=(.95, .97, 1))
+    area((-1.2, -2.2, 1.8), 40, 2.0)
+    res = spec.get('res', 1100)
+    sc.render.resolution_x = sc.render.resolution_y = res
+    cams = spec.get('cams') or {'hero': ((1.55, 1.9, .95), 62)}
+    for name, (pos, lens) in cams.items():
         bpy.ops.object.camera_add(location=pos)
         cam = bpy.context.active_object
-        cam.data.lens = 70
-        tgt = Vector((0, 0, .42))
+        cam.data.lens = lens
+        tgt = Vector((0, 0, H * .47))
         cam.rotation_euler = (tgt - cam.location).to_track_quat('-Z', 'Y').to_euler()
         sc.camera = cam
-        sc.render.filepath = render.replace('.png', '_%s.png' % name)
+        sc.render.filepath = render.replace('.png', '_%s.jpg' % name)
         bpy.ops.render.render(write_still=True)
         bpy.data.objects.remove(cam)
