@@ -123,6 +123,7 @@ footer{margin-top:40px;padding:26px 0 90px;border-top:1px solid var(--line);colo
 
 <script src="lib/three.min.js"></script>
 <script src="lib/OrbitControls.js"></script>
+<script src="lib/GLTFLoader.js"></script>
 <script src="data.js"></script>
 <script src="fridges.js"></script>
 <script src="textures.js"></script>
@@ -187,7 +188,7 @@ function detail(id){const p=get(id),w=!p.cat;
   top=`<div class=stage id=stage></div>
   <div class=vb>${[["front","前"],["back","後"],["left","左"],["right","右"],["top","頂"],["iso","斜角"]].map(([k,n])=>`<button class=btn onclick="viewer.setView('${k}')">${n}</button>`).join("")}</div>
   <div class=tip>手指：<b>單指拖曳</b>前後左右轉　<b>雙指</b>捏合放大縮小。<label><input type=checkbox id=auto> 自動旋轉</label></div>
-  <div class=tip>${T?(T.side?"模型以官方相片貼喺真實尺寸方箱上；頂部為示意白色。":"正面、背面為官方相片；側面同頂部為示意白色。"):"此款暫無官方相，顯示通用示意模型（只有尺寸準確）。"}</div>${gal}`}
+  <div class=tip>${T?"Blender 製作嘅真實尺寸模型：正面、背面用官方相片，滾筒同門玻璃為建模；側面同頂部為示意白色。":"此款暫無官方相，顯示通用示意模型（只有尺寸準確）。"}</div>${gal}`}
  else top=`<img class=pimg src="${p.img}" alt="" onerror="this.remove()">`;
  const act=w?`<a class=btn href="${manual(p)}" target=_blank rel=noopener>搜尋說明書 PDF</a>`:"";
  $("#dlgBody").innerHTML=`<button class="btn close" onclick="dlg.close()">✕</button><h3 style="margin:0 0 8px">${p.brand} ${p.model}</h3>${top}

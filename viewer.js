@@ -35,7 +35,13 @@ function buildGeneric(p){
 // ===== 實物貼圖模型：用官方產品相（前/後/側）貼喺真實尺寸方箱上 =====
 const _tl=new THREE.TextureLoader();
 function tex(url,max){const t=_tl.load(typeof TEX_DATA!=='undefined'&&TEX_DATA[url]?TEX_DATA[url]:url);t.encoding=THREE.sRGBEncoding;t.anisotropy=max||4;return t}
-function buildTextured(p){
+function buildGlb(p){
+ const W=p.w/1000,D=p.d/1000,H=p.h/1000,g=new THREE.Group();
+ new THREE.GLTFLoader().load(p.glb,gl=>{const m=gl.scene;m.rotation.y=Math.PI;
+  m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;const mt=o.material;if(mt&&mt.map)mt.map.anisotropy=8;if(mt&&mt.name=='glassm'){mt.transparent=true;mt.opacity=.18;mt.transmission=0;mt.envMapIntensity=2;mt.depthWrite=false;o.renderOrder=3}}});
+  g.add(m)},undefined,e=>{console.warn('glb fail',e)});
+ g.userData={W,D,H,textured:true,glb:true};return g}
+function buildTextured(p){if(p.glb)return buildGlb(p);
  const W=p.w/1000,D=p.d/1000,H=p.h/1000,g=new THREE.Group(),foot=0.012,BH=H-foot,b=0.01;
  const t=p.tex,u=f=>t.dir+f,ani=8;
  const paint=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.38,metalness:.02,clearcoat:.7,clearcoatRoughness:.18,envMapIntensity:.9});
