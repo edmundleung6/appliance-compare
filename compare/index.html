@@ -40,12 +40,12 @@ function loadGlb(n){if(glbObj)A.s.remove(glbObj);new THREE.GLTFLoader().load(n+'
  A.cam.position.set(1.6,.6,3.2);A.oc.target.set(0,0,0);A.oc.update()})}
 // ② procedural fan
 const fan=new THREE.Group();let blades;
-(function(){const body=new THREE.MeshStandardMaterial({color:0xf2f2f0,roughness:.5}),dark=new THREE.MeshStandardMaterial({color:0x2b2d31,roughness:.6}),wire=new THREE.MeshStandardMaterial({color:0xc9ccd1,metalness:.7,roughness:.3});
+(function(){const body=new THREE.MeshStandardMaterial({color:0x8e939b,roughness:.45}),dark=new THREE.MeshStandardMaterial({color:0x2b2d31,roughness:.6}),wire=new THREE.MeshStandardMaterial({color:0xc9ccd1,metalness:.7,roughness:.3});
  const add=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);fan.add(o);return o};
  add(new THREE.CylinderGeometry(.34,.38,.05,48),body,0,-.78,0);add(new THREE.CylinderGeometry(.04,.04,1.0,24),body,0,-.28,0);add(new THREE.CylinderGeometry(.055,.055,.38,24),dark,0,-.05,0);
  const head=new THREE.Group();head.position.set(0,.3,0);fan.add(head);
  const motor=new THREE.Mesh(new THREE.CylinderGeometry(.11,.14,.3,32),body);motor.rotation.x=Math.PI/2;motor.position.z=-.12;head.add(motor);
- const R=.36;[.06,.13,.2,.27,.34].forEach(r=>{const t=new THREE.Mesh(new THREE.TorusGeometry(r,.004,8,64),wire);t.position.z=.13;head.add(t);const t2=t.clone();t2.position.z=-.13;t2.scale.setScalar(r<.3?1:1);head.add(t2)});
+ const R=.36;head.scale.set(1,1,.45);[.06,.13,.2,.27,.34].forEach(r=>{const t=new THREE.Mesh(new THREE.TorusGeometry(r,.004,8,64),wire);t.position.z=.13;head.add(t);const t2=t.clone();t2.position.z=-.13;t2.scale.setScalar(r<.3?1:1);head.add(t2)});
  const front=new THREE.Mesh(new THREE.TorusGeometry(R,.008,8,72),wire);front.position.z=.13;head.add(front);const back=front.clone();back.position.z=-.13;head.add(back);
  for(let i=0;i<24;i++){const a=i/24*Math.PI*2;const pts=[];for(let t=0;t<=1;t+=.1){const r=.02+t*(R-.02);const z=.13+(-.26)*0;pts.push(new THREE.Vector3(Math.cos(a)*r,Math.sin(a)*r,z))}
   const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x9aa0a8}));head.add(l);
