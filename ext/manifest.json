@@ -1,0 +1,21 @@
+{
+ "manifest_version": 3,
+ "name": "電器比一比",
+ "version": "1.0.0",
+ "description": "輸入電器型號，查香港行貨尺寸、規格同價錢範圍（洗衣機、雪櫃）。資料內置，不收集任何個人資料。",
+ "action": {
+  "default_popup": "popup.html",
+  "default_title": "電器比一比"
+ },
+ "background": {
+  "service_worker": "background.js"
+ },
+ "permissions": [
+  "contextMenus"
+ ],
+ "icons": {
+  "16": "icons/16.png",
+  "48": "icons/48.png",
+  "128": "icons/128.png"
+ }
+}
