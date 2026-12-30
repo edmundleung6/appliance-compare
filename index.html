@@ -2,7 +2,7 @@
 <html lang="zh-HK"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>電器比一比 · 香港行貨電器規格價錢比較</title>
-<meta name="description" content="輸入機身型號，即時睇尺寸、洗衣量、能源標籤同行貨價錢範圍。洗衣機、雪櫃並排比較，部分型號有 3D 可轉動檢視。">
+<meta name="description" content="輸入機身型號，即時睇尺寸、洗衣量、能源標籤同行貨價錢範圍。洗衣機、雪櫃並排比較，每款附官方產品相。">
 <style>
 :root{--ink:#16130f;--mute:#6f675b;--line:#16130f;--bg:#f3eee3;--card:#fffdf8;--red:#d7261e;--ok:#1b7a3d;--hi:#ffd84d}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html{scroll-behavior:smooth}
@@ -65,7 +65,7 @@ table{border-collapse:collapse;width:100%;background:#fff;font-size:13.5px}td,th
 th{background:#efe9db;white-space:nowrap}tr.diff td{background:#fff7cf}td.best{background:#cdeed7!important;font-weight:800}
 .scroll{overflow-x:auto}
 .vb{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
-.gal{display:flex;gap:8px;overflow-x:auto;margin:8px 0}.gal img{height:100px;border:1.5px solid var(--ink);background:#fff;cursor:pointer}
+.gal{display:flex;gap:8px;overflow-x:auto;margin:8px 0}.gal img{height:72px;border:1.5px solid var(--ink);background:#fff;cursor:pointer;opacity:.7}.gal img.on{opacity:1;border-color:var(--red)}.pimg{width:100%;max-height:46vh;object-fit:contain;background:#fff;border:1.5px solid var(--ink);cursor:zoom-in}
 .pimg{max-height:220px;max-width:100%;display:block;margin:6px auto}
 .row{display:flex;gap:6px;flex-wrap:wrap}
 #zoom{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:30}#zoom img{max-width:94vw;max-height:90vh;background:#fff}
@@ -104,13 +104,9 @@ footer{margin-top:34px;padding:20px 0 90px;border-top:3px solid var(--ink);color
 <div id="zoom" onclick="this.style.display='none'"><img id="zimg"></div>
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
 
-<script src="lib/three.min.js"></script>
-<script src="lib/OrbitControls.js"></script>
-<script src="lib/GLTFLoader.js"></script>
 <script src="data.js"></script>
 <script src="fridges.js"></script>
-<script src="textures.js"></script>
-<script src="viewer.js"></script>
+<script src="photos.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const FR=FRIDGES.map(p=>({...p,dd:`高${p.h}；闊／深 ${p.w1}、${p.w2}`}));
@@ -121,7 +117,7 @@ const ALL=()=>cat=="washer"?DATA:FR;
 const get=id=>DATA.concat(FR).find(p=>p.id==id);
 const price=p=>p.pmin==null?"未有報價":(p.pmin==p.pmax?`HK$${p.pmin.toLocaleString()}`:`HK$${p.pmin.toLocaleString()} – ${p.pmax.toLocaleString()}`);
 const CFG={
- washer:{note:"3D 為按真實闊×深×高砌出嘅通用洗衣機模型；標有「實物 3D」者以官方相片貼圖。",
+ washer:{note:"產品相來自品牌官網或香港格價網，相片版權屬原來源。",
   f:[["ftype","類型",[["","全部"],["洗衣機","洗衣機"],["洗衣乾衣機","洗衣乾衣機"]],(p,v)=>p.type==v],
      ["fcap","洗衣量",[["","全部"],["0-7","7kg 或以下"],["7.5-8.5","7.5–8.5kg"],["9-99","9kg 或以上"]],(p,v)=>{const[a,b]=v.split("-").map(Number);return p.cap>=a&&p.cap<=b}],
      ["fdep","機身深度",[["","全部"],["450","≤450mm（纖薄）"],["500","≤500mm"],["560","≤560mm"]],(p,v)=>p.d<=+v]],
@@ -148,46 +144,38 @@ function list(){const nz=x=>(x||"").toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff
  L.sort(s=="pa"?(a,b)=>pv(a)-pv(b):s=="pd"?(a,b)=>(b.pmin??-1)-(a.pmin??-1):s=="da"?(a,b)=>a.d-b.d:s=="ha"?(a,b)=>a.h-b.h:(a,b)=>b.cap-a.cap);
  return L.filter(p=>p.feat).concat(L.filter(p=>!p.feat))}
 function card(p){const w=cat=="washer";
- const th=w?(p.renders?`<img src="${p.renders[0]}" alt="" style="mix-blend-mode:normal;max-height:none;width:100%;height:100%;object-fit:cover;transform:scale(1.45) translateY(2%)">`:p.tex&&TEX_DATA[p.tex.dir+p.tex.front]?`<img src="${TEX_DATA[p.tex.dir+p.tex.front]}" alt="">`:`<span class=small>暫無相片</span>`):`<img src="${p.img}" loading="lazy" alt="" onerror="this.replaceWith(document.createTextNode('暫無相片'))">`;
+ const ph=PHOTOS[p.id],th=ph?`<img src="${ph[0]}" loading="lazy" alt="">`:`<span class=small>暫無相片</span>`;
  const tags=w?`<span class=tag>${p.cap}kg${p.dry?" / 乾"+p.dry+"kg":""}</span><span class=tag>${p.rpm}轉</span>`:`<span class=tag>${p.type}</span><span class=tag>${p.cap}公升</span>`;
  const dim=w?`闊${p.w} × 深${p.d} × 高${p.h} mm`:`高${p.h}；闊／深 ${p.w1}、${p.w2} mm`;
  const pr=p.pmin==null?`<span class="p no">未有報價</span>`:`<span class="p">${price(p)}</span>`;
- return `<div class=card><div class=th>${th}</div><div><div class=b>${p.brand}</div><div class=t>${p.model}${p.tex?'<span class=badge>3D</span>':''}</div></div>
+ return `<div class=card><div class=th>${th}</div><div><div class=b>${p.brand}</div><div class=t>${p.model}</div></div>
  <div>${pr}</div><div class=m>${tags}${p.energy?`<span class=tag>${p.energy}級</span>`:""}<br>${dim}</div>
- <div class=row><button class=btn onclick="detail(${p.id})">${w?"3D / 詳情":"詳情"}</button><button class="btn ${sel.includes(p.id)?'on':''}" onclick="tog(${p.id})">${sel.includes(p.id)?'已加入 ✓':'+ 比較'}</button></div></div>`}
+ <div class=row><button class=btn onclick="detail(${p.id})">詳情</button><button class="btn ${sel.includes(p.id)?'on':''}" onclick="tog(${p.id})">${sel.includes(p.id)?'已加入 ✓':'+ 比較'}</button></div></div>`}
 function render(){const L=list();$("#count").textContent=`${L.length} / ${ALL().length} 款`+(L.length?"":"　搵唔到：試少啲字，或只輸入型號前半部。資料庫暫時只有部分型號。");
  $("#grid").innerHTML=L.map(card).join("");
  $("#bar").style.display=sel.length?"flex":"none";$("#barTxt").textContent=`已選 ${sel.length} 款（最多 4）`}
 function tog(id){if(sel.includes(id))sel=sel.filter(x=>x!=id);else if(sel.length<4)sel.push(id);else alert("最多比較 4 款");render()}
-const dlg=$("#dlg");let viewer=null;
-dlg.addEventListener("close",()=>{viewer&&viewer.dispose();viewer=null});
-const _show=dlg.showModal.bind(dlg);dlg.showModal=()=>{viewer&&viewer.dispose();viewer=null;if(!dlg.open)_show()};
+const dlg=$("#dlg");
 const manual=p=>`https://www.google.com/search?q=${encodeURIComponent(p.brand.split(" ")[0]+" "+p.model+" 說明書 filetype:pdf")}`;
 function detail(id){const p=get(id),w=!p.cat;
  const rows=w?[["類型",p.type],["洗衣量",p.cap+" kg"+(p.dry?`（乾衣 ${p.dry} kg）`:"")],["最高脫水轉速",p.rpm+" 轉/分"],["闊 × 深 × 高",`${p.w} × ${p.d} × ${p.h} mm`+(p.dimsrc?`<br><small style="color:#64748b">${p.dimsrc}</small>`:"")],["重量",p.kg?p.kg+" kg":"未查到"],["能源標籤",p.energy?p.energy+" 級":"未查到"],["保養",p.warranty||"未查到"],["報價（行貨）",price(p)],["備註",p.note||"—"]]
   :[["類型",p.type],["淨容量(ISO)",p.cap+" 公升"],["高度",p.h+" mm"],["闊／深",`${p.w1} mm 及 ${p.w2} mm（來源次序不一）`],["能源標籤",p.energy?p.energy+" 級":"未查到"],["報價（行貨）",price(p)],["備註",p.note||"—"]];
- let top="";
- if(w){const T=p.tex,img=f=>TEX_DATA[T.dir+f];
-  const gal=T?`<div class=gal>${(p.renders||[]).map(r=>`<img src="${r}" onclick="zoomImg(this.src)" alt="render">`).join("")}${["front","open","tq","back"].filter(k=>T[k]).map(k=>`<img src="${img(T[k])}" onclick="zoomImg(this.src)" alt="${k}">`).join("")}</div><div class=tip>前兩張為 Blender 渲染圖（按官方相片建模），其後為官方產品相（點擊放大）</div>`:"";
-  top=`<div class=stage id=stage></div>
-  <div class=vb>${[["front","前"],["back","後"],["left","左"],["right","右"],["top","頂"],["iso","斜角"]].map(([k,n])=>`<button class=btn onclick="viewer.setView('${k}')">${n}</button>`).join("")}</div>
-  <div class=tip>手指：<b>單指拖曳</b>前後左右轉　<b>雙指</b>捏合放大縮小。<label><input type=checkbox id=auto> 自動旋轉</label></div>
-  <div class=tip>${T?(T.side?"前後左右均為官方相片；頂部、底部官方無相，用示意白色／灰色。":"正面、背面為官方相片；左右同頂底官方無相，用示意白色。"):"此款暫無官方相，顯示通用示意模型（只有尺寸準確）。"}</div>${gal}`}
- else top=`<img class=pimg src="${p.img}" alt="" onerror="this.remove()">`;
+ const ph=PHOTOS[id]||[];
+ const top=ph.length?`<img class=pimg id=main src="${ph[0]}" alt="" onclick="zoomImg(this.src)">${ph.length>1?`<div class=gal>${ph.map((f,i)=>`<img src="${f}" class="${i?'':'on'}" onclick="$('#main').src=this.src;this.parentNode.querySelectorAll('img').forEach(x=>x.classList.toggle('on',x==this))" alt="">`).join("")}</div>`:""}<div class=tip>官方產品相，點相放大。</div>`:'<div class=tip>暫無相片</div>';
  const act=w?`<a class=btn href="${manual(p)}" target=_blank rel=noopener>搜尋說明書 PDF</a>`:"";
  $("#dlgBody").innerHTML=`<button class="btn close" onclick="dlg.close()">✕</button><h3 style="margin:0 0 8px">${p.brand} ${p.model}</h3>${top}
  <table>${rows.map(([k,v])=>`<tr><th>${k}</th><td>${v}</td></tr>`).join("")}</table>
  <div class=row>${act}<a class=btn href="${p.src}" target=_blank rel=noopener>來源頁</a><button class=btn onclick="sel=[${id}];dlg.close();render()">只比較呢款</button></div>`;
- dlg.showModal();if(w){viewer=mountSingle($("#stage"),p);viewer.setAuto(false);$("#auto").onchange=e=>viewer.setAuto(e.target.checked)}}
+ dlg.showModal()}
 function zoomImg(src){$("#zimg").src=src;$("#zoom").style.display="flex"}
 function showCompare(){const L=sel.map(get);if(L.length<2)return alert("請至少選 2 款");const w=cat=="washer";
  const rows=w?[["品牌",p=>p.brand],["型號",p=>p.model],["類型",p=>p.type],["洗衣量 kg",p=>p.cap,"max"],["脫水轉速",p=>p.rpm,"max"],["闊 mm",p=>p.w],["深 mm",p=>p.d,"min"],["高 mm",p=>p.h],["能源標籤",p=>p.energy?p.energy+" 級":"—"],["保養",p=>p.warranty||"—"],["最低報價",p=>p.pmin,"min","$"],["最高報價",p=>p.pmax,"min","$"]]
   :[["品牌",p=>p.brand],["型號",p=>p.model],["類型",p=>p.type],["容量 公升",p=>p.cap,"max"],["高 mm",p=>p.h],["闊／深 mm",p=>p.w1+" / "+p.w2],["能源標籤",p=>p.energy?p.energy+" 級":"—"],["最低報價",p=>p.pmin,"min","$"],["最高報價",p=>p.pmax,"min","$"]];
  const body=rows.map(([k,fn,best,fmt])=>{const v=L.map(fn),nums=v.filter(x=>typeof x=="number"),tgt=best&&nums.length>1?(best=="min"?Math.min(...nums):Math.max(...nums)):null;
   return `<tr class="${new Set(v).size>1?'diff':''}"><th>${k}</th>${v.map(x=>`<td class="${tgt!=null&&x===tgt&&new Set(nums).size>1?'best':''}">${x==null?'未有報價':(fmt&&typeof x=="number"?'HK$'+x.toLocaleString():x)}</td>`).join("")}</tr>`}).join("");
- $("#dlgBody").innerHTML=`<button class="btn close" onclick="dlg.close()">✕</button><h3 style="margin:0 0 8px">並排比較</h3>${w?'<div class=stage id=stage></div><div class=tip>3D 為真實相對大小，拖曳旋轉。</div>':""}
+ $("#dlgBody").innerHTML=`<button class="btn close" onclick="dlg.close()">✕</button><h3 style="margin:0 0 8px">並排比較</h3><div class=gal style="margin:6px 0">${L.map(p=>`<img src="${(PHOTOS[p.id]||[])[0]||''}" alt="">`).join("")}</div>
  <div class=tip>黃底＝有差異，綠底＝該項較優（容量／轉速最大，深度／價錢最低）。</div><div class=scroll><table>${body}</table></div>`;
- dlg.showModal();if(w)viewer=mountCompare($("#stage"),L)}
+ dlg.showModal()}
 setupFilters();
 const qp=new URLSearchParams(location.search).get("q");if(qp){$("#q").value=qp;q=qp.toLowerCase();const sw=c=>{cat=c;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x.dataset.c==c));setupFilters()};if(!list().length){sw("fridge");if(!list().length)sw("washer")}document.getElementById("grid").scrollIntoView()}
 render();
